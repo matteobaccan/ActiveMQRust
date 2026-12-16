@@ -8,6 +8,7 @@
 use std::path::Path;
 use std::sync::{Arc, OnceLock};
 
+use rustls::crypto::CryptoProvider;
 use rustls::pki_types::pem::PemObject;
 use rustls::pki_types::{CertificateDer, PrivateKeyDer};
 use rustls::server::WebPkiClientVerifier;
@@ -160,18 +161,29 @@ fn expiry_warning(leaf: &CertificateDer<'_>) -> Option<String> {
     }
 }
 
-/// Installs the crypto provider once per process, so building a config never panics.
-fn provider() {
-    static ONCE: OnceLock<()> = OnceLock::new();
-    ONCE.get_or_init(|| {
-        let _ = rustls::crypto::ring::default_provider().install_default();
-    });
+/// The crypto provider of every TLS configuration the broker builds: ring, made once and
+/// passed to each builder, never installed as the process default.
+///
+/// rustls 0.23.48 deprecated `ring::default_provider()` because ring has no post-quantum key
+/// exchange, and it offers no other way to build a ring provider. The broker stays on ring by
+/// decision D1 of `add-tls-transport` (aws-lc-rs needs CMake and NASM to build on Windows), so
+/// the lint is expected here and nowhere else: moving to aws-lc-rs is a change of this
+/// function and of the crate features.
+pub fn provider() -> Arc<CryptoProvider> {
+    static PROVIDER: OnceLock<Arc<CryptoProvider>> = OnceLock::new();
+    PROVIDER
+        .get_or_init(|| {
+            #[expect(deprecated, reason = "ring is the provider by design; see the comment above")]
+            let ring = rustls::crypto::ring::default_provider();
+            Arc::new(ring)
+        })
+        .clone()
 }
 
 /// Reads and checks everything `[tls]` points at, and builds the listener's configuration.
 /// Every error names the key and the file, so `check-config` can report it as it is.
 pub fn prepare(cfg: &Config) -> Result<Prepared, String> {
-    provider();
+    let provider = provider();
     let (chain, key) = match (&cfg.tls_cert, &cfg.tls_key, &cfg.tls_keystore) {
         (Some(cert), Some(key), None) => pem_pair(cert, key)?,
         (None, None, Some(store)) => pkcs12_pair(store, &cfg.tls_keystore_password)?,
@@ -183,7 +195,14 @@ pub fn prepare(cfg: &Config) -> Result<Prepared, String> {
     } else {
         &[&rustls::version::TLS12, &rustls::version::TLS13]
     };
-    let builder = ServerConfig::builder_with_protocol_versions(versions);
+    let builder = ServerConfig::builder_with_provider(provider.clone())
+        .with_protocol_versions(versions)
+        .map_err(|e| {
+            format!(
+                "configuration error: tls.min_version = \"{}\" cannot be used: {e}",
+                cfg.tls_min_version
+            )
+        })?;
     let builder = match cfg.tls_client_auth.as_str() {
         "none" => builder.with_no_client_auth(),
         mode => {
@@ -191,7 +210,7 @@ pub fn prepare(cfg: &Config) -> Result<Prepared, String> {
                 .tls_client_ca
                 .as_ref()
                 .ok_or("configuration error: tls.client_ca is required with tls.client_auth")?;
-            let mut verifier = WebPkiClientVerifier::builder(Arc::new(client_roots(ca)?));
+            let mut verifier = WebPkiClientVerifier::builder_with_provider(Arc::new(client_roots(ca)?), provider);
             if mode == "optional" {
                 verifier = verifier.allow_unauthenticated();
             }

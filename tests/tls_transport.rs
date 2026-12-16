@@ -141,7 +141,6 @@ fn tls_config(dir: &Path, port: u16, tls_port: u16, admin_port: u16, f: impl FnO
 
 /// A TLS client that trusts `ca_pem`, optionally with its own certificate.
 fn client_config(ca_pem: &str, identity: Option<(&str, &str)>, tls13_only: bool) -> rustls::ClientConfig {
-    let _ = rustls::crypto::ring::default_provider().install_default();
     let mut roots = rustls::RootCertStore::empty();
     for cert in CertificateDer::pem_slice_iter(ca_pem.as_bytes()) {
         roots.add(cert.unwrap()).unwrap();
@@ -151,7 +150,12 @@ fn client_config(ca_pem: &str, identity: Option<(&str, &str)>, tls13_only: bool)
     } else {
         &[&rustls::version::TLS12]
     };
-    let builder = rustls::ClientConfig::builder_with_protocol_versions(versions).with_root_certificates(roots);
+    // The broker's own provider: the client speaks the same suites, and the deprecated ring
+    // constructor stays in the one place that expects it.
+    let builder = rustls::ClientConfig::builder_with_provider(mqrust::tls::provider())
+        .with_protocol_versions(versions)
+        .unwrap()
+        .with_root_certificates(roots);
     match identity {
         None => builder.with_no_client_auth(),
         Some((cert_pem, key_pem)) => {
