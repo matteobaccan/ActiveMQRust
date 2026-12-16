@@ -1,0 +1,11 @@
+# ActiveMQRust by Matteo Baccan
+# SPDX-License-Identifier: MIT
+
+# The compiler of every build: CI, the release archives and every development machine, where
+# rustup picks this file up (`rustup install` in the repository installs it). Renovate's
+# rust-toolchain manager proposes each new stable as a pull request, so a new clippy lint
+# reaches main through CI instead of breaking it the day the release ships.
+[toolchain]
+channel = "1.100.1"
+components = ["rustfmt", "clippy"]
+profile = "minimal"
