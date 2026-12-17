@@ -10,7 +10,7 @@
 - [ ] 2.1 Consumer advisories: add and remove, replay of existing consumers, `consumerCount`, wildcard advisory consumers, built only while subscribed
 - [ ] 2.2 Network subscriptions on destinations: `brokerPath` and TTL filtering at creation and at dispatch, round-robin on queues, prefetch, marked as network
 - [ ] 2.3 `brokerPath` appended to forwarded messages; `MessageId`, headers, properties and compressed bodies kept
-- [ ] 2.4 Remote temporary destinations: learn from advisories, accept sends, refuse consumers, forget on REMOVE or disconnect
+- [ ] 2.4 Remote temporary destinations: learn from advisories, accept sends, refuse consumers, forget on REMOVE or disconnect; never a network subscription on a local temporary destination
 - [ ] 2.5 Returns of a network subscription never count as poison and never reach `ActiveMQ.DLQ`
 
 ## 3. Connectors
@@ -19,7 +19,7 @@
 - [ ] 3.2 Conduit subscriptions with the shared-selector rule; one subscription per consumer when disabled
 - [ ] 3.3 Pipelined synchronous forwarding with local ack after the remote `Response`; pause and retry on `ResourceAllocationException`; failed counter for other exceptions
 - [ ] 3.4 Reconnection with doubling delay and reset, state-change logging, connector-to-itself detection, shutdown before the listeners
-- [ ] 3.5 Duplex: `networkProperties` from the dialing side, mirror bridge on the accepting side, `[network_accept] duplex`
+- [ ] 3.5 Duplex: `networkProperties` from the dialing side, validated, mirror bridge on the accepting side, `[network_accept] duplex_users`
 - [ ] 3.6 Inbound network connections: authentication and bans as clients, remote broker name and ID recorded
 - [ ] 3.7 TLS client side: `tls_ca`, host name check, optional client certificate, `tls.min_version`
 

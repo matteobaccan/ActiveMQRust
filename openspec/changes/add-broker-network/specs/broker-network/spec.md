@@ -80,25 +80,29 @@ A connector SHALL send every forwarded message with `responseRequired=true` and 
 - **THEN** the consumer on B receives `JMSMessageID` `ID:h-1-2-1:1:1:1:7` with property `k=v` and the same body
 
 ### Requirement: Temporary destinations across nodes
-With `bridge_temp_destinations = true`, a connector SHALL subscribe to the remote node's temporary destination advisories and the node SHALL keep the remote temporary destinations it learns. A message sent to a remote temporary destination SHALL be accepted and dispatched only to the network subscription for it; a consumer on it SHALL be refused with `javax.jms.InvalidDestinationException`. A remote temporary destination SHALL be forgotten when its REMOVE advisory arrives or its connector disconnects, after which sends to it SHALL be handled as sends to a temporary destination that does not exist.
+With `bridge_temp_destinations = true`, a connector SHALL subscribe to the remote node's temporary destination advisories and the node SHALL keep the remote temporary destinations it learns. A message sent to a remote temporary destination SHALL be accepted and dispatched only to the network subscription for it; a consumer on it SHALL be refused with `javax.jms.InvalidDestinationException`. A network subscription SHALL NOT be created on a local temporary destination: a consumer advisory naming one SHALL be ignored. A remote temporary destination SHALL be forgotten when its REMOVE advisory arrives or its connector disconnects, after which sends to it SHALL be handled as sends to a temporary destination that does not exist.
 
 #### Scenario: Request and reply across nodes
 - **WHEN** A and B are connected both ways, a client on B creates a temporary queue, sends a request with `JMSReplyTo` set to it to queue `REQ`, a client on A consumes `REQ` and sends the reply to `JMSReplyTo`
 - **THEN** the client on B receives the reply on its temporary queue
+
+#### Scenario: Forged advisory for a local temporary queue
+- **WHEN** a client on A owns a temporary queue and A receives from a peer a consumer advisory naming that queue
+- **THEN** A creates no network subscription on it, and every message sent to the queue reaches only its owner
 
 #### Scenario: Remote temporary queue deleted
 - **WHEN** the client on B closes the connection that owns the temporary queue and a client on A then sends to it synchronously
 - **THEN** the client on A receives `InvalidDestinationException`
 
 ### Requirement: Duplex connectors
-With `duplex = true`, the accepting node SHALL forward messages to the dialing node over the same connection, using the connector settings sent in the `networkProperties` of the dialing node's `BrokerInfo`. An accepting node with `[network_accept] duplex = false` SHALL close a duplex network connection and log the reason at warn level; the default SHALL be `true`.
+With `duplex = true`, the accepting node SHALL forward messages to the dialing node over the same connection, using the connector settings sent in the `networkProperties` of the dialing node's `BrokerInfo`, validated with the ranges of the `[[network]]` keys. A duplex connection SHALL be accepted only when it authenticated as a user listed in `[network_accept] duplex_users` (default empty); any other duplex connection, or one whose `networkProperties` hold an invalid value, SHALL be closed with a warning log entry naming the user and the remote broker. This is a deliberate difference from ActiveMQ, which accepts duplex connections from any authenticated client.
 
 #### Scenario: Only one side dials
-- **WHEN** A has a duplex connector to B, B has no connector to A, a consumer on A listens on queue `Q` and a producer on B sends to `Q`
+- **WHEN** A has a duplex connector to B as user `bridge`, B has `[network_accept] duplex_users = ["bridge"]` and no connector to A, a consumer on A listens on queue `Q` and a producer on B sends to `Q`
 - **THEN** the consumer on A receives the message
 
 #### Scenario: Duplex refused
-- **WHEN** B sets `[network_accept] duplex = false` and A opens a duplex connector to B
+- **WHEN** B has `[network_accept] duplex_users = ["bridge"]` and A opens a duplex connector to B as user `app1`
 - **THEN** B closes the connection, logs a warning naming A, and A keeps retrying with its reconnection delay
 
 ### Requirement: Inbound network connections
@@ -142,7 +146,7 @@ The bridge exchange SHALL follow ActiveMQ Classic's network bridge so that a con
 - **THEN** the subscriber on ActiveMQ receives the message once
 
 ### Requirement: Deliberate differences from ActiveMQ networks
-Connectors SHALL be static: discovery (`multicast://`, `masterslave:`, dynamic discovery agents) SHALL NOT be supported. `replayWhenNoConsumers`, `decreaseNetworkConsumerPriority`, `staticallyIncludedDestinations`, networked durable subscriptions and virtual destinations SHALL NOT be supported. Non-persistent messages SHALL be forwarded synchronously like persistent ones. A message forwarded to a node whose consumer has gone SHALL stay on that node until a consumer appears there or the message expires.
+Connectors SHALL be static: discovery (`multicast://`, `masterslave:`, dynamic discovery agents) SHALL NOT be supported. `replayWhenNoConsumers`, `decreaseNetworkConsumerPriority`, `staticallyIncludedDestinations`, networked durable subscriptions and virtual destinations SHALL NOT be supported. Non-persistent messages SHALL be forwarded synchronously like persistent ones. Duplex connections SHALL be accepted only from the users listed in `[network_accept] duplex_users`. A message forwarded to a node whose consumer has gone SHALL stay on that node until a consumer appears there or the message expires.
 
 #### Scenario: Stranded message
 - **WHEN** A forwards a message to B for B's only consumer on queue `Q`, and that consumer closes before receiving it
