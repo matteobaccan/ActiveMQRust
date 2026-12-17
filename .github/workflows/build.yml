@@ -49,9 +49,20 @@ jobs:
       - name: 🧰 Checkout repository
         uses: actions/checkout@v7
 
+      # rust-toolchain.toml is the one place the compiler version is written; the action does
+      # not read that file, so the version is handed to it.
+      - name: 📌 Read the pinned Rust version
+        id: rust
+        shell: bash
+        run: |
+          version=$(sed -n 's/^channel *= *"\(.*\)"$/\1/p' rust-toolchain.toml)
+          test -n "$version" || { echo "::error file=rust-toolchain.toml::no channel found"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
       - name: 🦀 Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@master
         with:
+          toolchain: ${{ steps.rust.outputs.version }}
           targets: ${{ matrix.target }}
           components: rustfmt, clippy
 
@@ -137,9 +148,20 @@ jobs:
         with:
           fetch-depth: 0
 
+      # rust-toolchain.toml is the one place the compiler version is written; the action does
+      # not read that file, so the version is handed to it.
+      - name: 📌 Read the pinned Rust version
+        id: rust
+        shell: bash
+        run: |
+          version=$(sed -n 's/^channel *= *"\(.*\)"$/\1/p' rust-toolchain.toml)
+          test -n "$version" || { echo "::error file=rust-toolchain.toml::no channel found"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
       - name: 🦀 Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@master
         with:
+          toolchain: ${{ steps.rust.outputs.version }}
           targets: ${{ matrix.target }}
 
       # Release builds never run on `main` pushes, so the release-profile cache

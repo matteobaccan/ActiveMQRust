@@ -47,6 +47,11 @@ cargo clippy --all-targets -- -D warnings
 cargo test --release
 ```
 
+The compiler is pinned in `rust-toolchain.toml`: rustup uses it inside the repository, and
+`rustup install` there installs it on a machine that has another version. CI reads the same
+file. A new Rust release arrives as a Renovate pull request, so a lint it adds fails that
+pull request's CI and never `main`; moving to it means fixing what clippy reports there.
+
 The Rust suite is `src/` unit tests plus `tests/`: `broker_semantics`, `connection_semantics`,
 `selector_semantics`, `admin_http`, `cli_setup`, `codec_golden`, `compression`, `hot_path`,
 `tls_transport`, `fuzz_seeds`.
@@ -142,8 +147,9 @@ are published in the README, so they are worth leaving to the machine they were 
 The repository is the memory: `openspec/specs` says what the broker does, `openspec/changes`
 what is planned and how far it got, the archive why each shipped change was shaped that way,
 this file how to work on it, and the commit messages the reasoning behind a diff. Nothing
-else survives. A new container has no nightly toolchain, no `cargo-fuzz`, no `cargo-audit`,
-an empty `fuzz/corpus` (the seeds are committed, the working corpus is not) and no trace of
+else survives. A new container has whatever stable Rust it was built with rather than the
+pinned one (`rustup install`), no nightly toolchain, no `cargo-fuzz`, no `cargo-audit`, an
+empty `fuzz/corpus` (the seeds are committed, the working corpus is not) and no trace of
 what the last session tried and rejected. So anything worth knowing tomorrow goes into one
 of those files today, not into a reply.
 
