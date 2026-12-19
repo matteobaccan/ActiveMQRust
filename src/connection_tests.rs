@@ -698,6 +698,21 @@ impl TestClient {
 }
 
 /// A text message content (4-byte length + text) of `len` compressible bytes.
+/// A text body that deflate cannot shrink: compressing it takes long, whatever the machine.
+fn slow_to_compress(len: usize) -> Bytes {
+    let mut x: u64 = 0x9E37_79B9_7F4A_7C15;
+    let mut v: Vec<u8> = (0..len)
+        .map(|_| {
+            x ^= x << 13;
+            x ^= x >> 7;
+            x ^= x << 17;
+            x as u8
+        })
+        .collect();
+    v[..4].copy_from_slice(&((len - 4) as i32).to_be_bytes());
+    Bytes::from(v)
+}
+
 fn compressible(len: usize) -> Bytes {
     let unit = b"<order><id>42</id><status>shipped</status><note>compressible</note></order>";
     let mut v: Vec<u8> = unit.iter().copied().cycle().take(len).collect();
@@ -756,7 +771,9 @@ async fn large_compressed_message_keeps_fifo_and_headers() {
 }
 
 /// One runtime thread: if the 50 MB body were compressed on it, no other connection could
-/// make progress between the end of its frame and its storage.
+/// make progress between the end of its frame and its storage. The body is pseudo-random, so
+/// deflate works on it for about a second (and then keeps it uncompressed): a repetitive body
+/// compressed so fast on the macOS runners that not one round trip fitted in the window.
 #[tokio::test(flavor = "current_thread")]
 async fn other_connections_progress_during_a_large_compression() {
     let (broker, addr, _stop) = start_compressing_broker().await;
@@ -765,7 +782,7 @@ async fn other_connections_progress_during_a_large_compression() {
     let mut other = TestClient::open(addr, "ID:zip-other").await;
     other.consume(&small_q, 1_000_000).await;
     let mut heavy = TestClient::open(addr, "ID:zip-heavy").await;
-    let m = heavy.message(&big_q, compressible(50 * 1024 * 1024));
+    let m = heavy.message(&big_q, slow_to_compress(50 * 1024 * 1024));
     let (written_tx, written_rx) = tokio::sync::oneshot::channel();
     let sender = tokio::spawn(async move {
         heavy.send_request(Command::Message(Box::new(m))).await;
