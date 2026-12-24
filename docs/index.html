@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<!-- ActiveMQRust by Matteo Baccan - SPDX-License-Identifier: MIT -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ActiveMQRust — In-memory OpenWire message broker in Rust</title>
+  <meta name="description" content="An in-memory message broker written in Rust that speaks Apache ActiveMQ's OpenWire protocol. 57 ms start-up, 10.6 MB steady RAM, up to 547 MB/s throughput, shipped as a single zero-dependency executable.">
+  <meta name="theme-color" content="#14161a" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="canonical" href="https://matteobaccan.github.io/ActiveMQRust/">
+
+  <!-- Open Graph / Social Preview -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ActiveMQRust">
+  <meta property="og:title" content="ActiveMQRust — In-memory OpenWire message broker in Rust">
+  <meta property="og:description" content="Drop-in compatible with Apache ActiveMQ Java clients. 57 ms start-up, 17x less RAM, up to 547 MB/s throughput, shipped as a single zero-dependency executable.">
+  <meta property="og:url" content="https://matteobaccan.github.io/ActiveMQRust/">
+  <meta property="og:image" content="https://matteobaccan.github.io/ActiveMQRust/assets/social-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="ActiveMQRust: 57 ms start-up, 10.6 MB steady memory, 547 MB/s peak throughput, single zero-dependency executable.">
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ActiveMQRust — In-memory OpenWire message broker in Rust">
+  <meta name="twitter:description" content="Drop-in Apache ActiveMQ OpenWire broker in Rust. 57 ms start-up, 10.6 MB steady RAM, 547 MB/s throughput, single executable.">
+  <meta name="twitter:image" content="https://matteobaccan.github.io/ActiveMQRust/assets/social-preview.png">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="ActiveMQRust home">
+        <img src="assets/logo.svg" alt="" width="34" height="34">
+        <span class="brand-text">ActiveMQ<span class="accent">Rust</span></span>
+      </a>
+
+      <nav class="nav-wide" aria-label="Primary">
+        <a href="#benchmarks">Benchmarks</a>
+        <a href="#features">Features</a>
+        <a href="#quick-start">Quick Start</a>
+        <a href="#admin-console">Admin Console</a>
+        <a href="#security">TLS &amp; Security</a>
+        <a href="#when-to-use">Fit</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="btn btn-ghost" href="https://github.com/matteobaccan/ActiveMQRust" rel="noopener">GitHub</a>
+        <a class="btn btn-primary" href="https://github.com/matteobaccan/ActiveMQRust/releases/latest" rel="noopener">Download</a>
+      </div>
+
+      <details class="nav-mobile">
+        <summary aria-label="Toggle navigation menu">Menu</summary>
+        <nav aria-label="Mobile navigation">
+          <a href="#benchmarks">Benchmarks</a>
+          <a href="#features">Features</a>
+          <a href="#quick-start">Quick Start</a>
+          <a href="#admin-console">Admin Console</a>
+          <a href="#security">TLS &amp; Security</a>
+          <a href="#when-to-use">When to Use</a>
+          <a href="https://github.com/matteobaccan/ActiveMQRust" rel="noopener">GitHub Repository</a>
+          <a href="https://github.com/matteobaccan/ActiveMQRust/releases/latest" rel="noopener">Latest Release</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section id="top" class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">
+            <span class="dot" aria-hidden="true"></span>
+            OpenWire v9–12 &middot; Apache ActiveMQ 5.18–6.x compatible
+          </p>
+          <h1>In-memory OpenWire messaging, rewritten in <span class="accent">Rust</span>.</h1>
+          <p class="lead">
+            ActiveMQRust is an <strong>in-memory message broker</strong> that speaks Apache ActiveMQ's
+            OpenWire protocol natively. Java applications using <code>activemq-client</code> connect
+            without a single code change — just point them at <code>tcp://host:61616</code>.
+          </p>
+          <div class="cta-row">
+            <a class="btn btn-primary btn-lg" href="https://github.com/matteobaccan/ActiveMQRust/releases/latest" rel="noopener">Download Latest Release</a>
+            <a class="btn btn-secondary btn-lg" href="#quick-start">Quick Start</a>
+            <a class="btn btn-ghost btn-lg" href="https://github.com/matteobaccan/ActiveMQRust" rel="noopener">Source on GitHub</a>
+          </div>
+          <p class="hero-note">
+            Windows x86_64 static <code>mqrust.exe</code> &amp; macOS ARM64 &middot; MIT License &middot; Zero runtime dependencies
+          </p>
+        </div>
+
+        <div class="hero-code" aria-label="Quick setup and Java client connection example">
+          <div class="terminal">
+            <div class="terminal-bar">
+              <span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="term-title">Quick Start — 4 commands</span>
+              <span class="term-tag">CLI</span>
+            </div>
+            <pre><code><span class="c-prompt">&gt;</span> mqrust.exe init-config     <span class="c-com"># create mqrust.toml</span>
+<span class="c-prompt">&gt;</span> mqrust.exe set-admin       <span class="c-com"># admin console password</span>
+<span class="c-prompt">&gt;</span> mqrust.exe user add app1   <span class="c-com"># JMS/OpenWire client user</span>
+<span class="c-prompt">&gt;</span> mqrust.exe                 <span class="c-com"># starts in ~60 ms</span>
+<span class="c-out">INFO OpenWire listening on 0.0.0.0:61616
+INFO Admin console on http://127.0.0.1:8161</span></code></pre>
+          </div>
+
+          <div class="terminal terminal-java">
+            <div class="terminal-bar">
+              <span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="term-title">Unchanged Java Client</span>
+              <span class="term-tag">activemq-client</span>
+            </div>
+            <pre><code><span class="c-type">ActiveMQConnectionFactory</span> factory =
+    <span class="c-kw">new</span> <span class="c-type">ActiveMQConnectionFactory</span>(<span class="c-str">"tcp://host:61616"</span>);
+<span class="c-type">Connection</span> conn = factory.createConnection(<span class="c-str">"app1"</span>, pass);</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI strip -->
+      <div class="container kpi-grid" aria-label="Headline performance figures">
+        <article class="kpi-card">
+          <span class="kpi-label">Start-up time</span>
+          <strong class="kpi-value">57–72 ms</strong>
+          <span class="kpi-detail">vs 1.8–2.2 s on ActiveMQ</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Steady memory</span>
+          <strong class="kpi-value">10.6 MB</strong>
+          <span class="kpi-detail">17&times; less RAM at 100 msg/s</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Peak throughput</span>
+          <strong class="kpi-value">547 MB/s</strong>
+          <span class="kpi-detail">Strict FIFO &middot; zero message loss</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Deployment</span>
+          <strong class="kpi-value">1 Binary</strong>
+          <span class="kpi-detail">Static CRT &middot; no JVM or runtime</span>
+        </article>
+      </div>
+    </section>
+
+    <!-- Benchmarks -->
+    <section id="benchmarks" class="section">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker">Measured on identical hardware</p>
+          <h2>Performance against Apache ActiveMQ</h2>
+          <p class="section-lead">
+            Benchmarked on Windows 11 (Intel Xeon W-2123, 31.7 GB RAM, OpenJDK 21) against
+            ActiveMQ 5.18.7 and 6.3.2 configured entirely in RAM (VM cursor, no persistence,
+            <code>-Xmx4g</code>), driven by the <strong>same Java client</strong>
+            (<code>activemq-client</code> 5.18.7). Every message was verified for order, losses and duplicates.
+          </p>
+        </div>
+
+        <!-- Visual comparison bars -->
+        <div class="bench-visuals">
+          <div class="bench-card">
+            <h3>Start-up time <span class="unit">(lower is better)</span></h3>
+            <p class="bench-sub">Process launch to OpenWire port 61616 accepting connections</p>
+            <dl class="bars">
+              <div class="bar-row winner">
+                <dt>ActiveMQRust</dt>
+                <dd>
+                  <span class="bar-track"><span class="bar-fill w-4"></span></span>
+                  <span class="bar-num">72 ms</span>
+                </dd>
+              </div>
+              <div class="bar-row">
+                <dt>ActiveMQ 5.18.7</dt>
+                <dd>
+                  <span class="bar-track"><span class="bar-fill w-92"></span></span>
+                  <span class="bar-num">1,838 ms</span>
+                </dd>
+              </div>
+              <div class="bar-row">
+                <dt>ActiveMQ 6.3.2</dt>
+                <dd>
+                  <span class="bar-track"><span class="bar-fill w-100"></span></span>
+                  <span class="bar-num">1,998 ms</span>
+                </dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="bench-card">
+            <h3>Memory at 100 msg/s <span class="unit">(lower is better)</span></h3>
+            <p class="bench-sub">Average Working Set during 240 s steady soak (1 KB XML messages)</p>
+            <dl class="bars">
+              <div class="bar-row winner">
+                <dt>ActiveMQRust</dt>
+                <dd>
+                  <span class="bar-track"><span class="bar-fill w-6"></span></span>
+                  <span class="bar-num">10.6 MB</span>
+                </dd>
+              </div>
+              <div class="bar-row">
+                <dt>ActiveMQ 5.18.7</dt>
+                <dd>
+                  <span class="bar-track"><span class="bar-fill w-94"></span></span>
+                  <span class="bar-num">182 MB</span>
+                </dd>
+              </div>
+              <div class="bar-row">
+                <dt>ActiveMQ 6.3.2</dt>
+                <dd>
+                  <span class="bar-track"><span class="bar-fill w-100"></span></span>
+                  <span class="bar-num">193 MB</span>
+                </dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="bench-card">
+            <h3>Broker CPU per 1,000 msgs <span class="unit">(lower is better)</span></h3>
+            <p class="bench-sub">Steady load, 20 producers &times; 10 msg/s, 10 KB messages</p>
+            <dl class="bars">
+              <div class="bar-row winner">
+                <dt>ActiveMQRust</dt>
+                <dd>
+                  <span class="bar-track"><span class="bar-fill w-38"></span></span>
+                  <span class="bar-num">314 ms</span>
+                </dd>
+              </div>
+              <div class="bar-row">
+                <dt>ActiveMQ 6.3.2</dt>
+                <dd>
+                  <span class="bar-track"><span class="bar-fill w-91"></span></span>
+                  <span class="bar-num">760 ms</span>
+                </dd>
+              </div>
+              <div class="bar-row">
+                <dt>ActiveMQ 5.18.7</dt>
+                <dd>
+                  <span class="bar-track"><span class="bar-fill w-100"></span></span>
+                  <span class="bar-num">832 ms</span>
+                </dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="bench-card">
+            <h3>Full-speed 50 KB throughput <span class="unit">(higher is better)</span></h3>
+            <p class="bench-sub">20 producers + 20 consumers at full speed for 60 s</p>
+            <dl class="bars">
+              <div class="bar-row winner">
+                <dt>ActiveMQRust <small>(153 MB RAM)</small></dt>
+                <dd>
+                  <span class="bar-track"><span class="bar-fill w-100"></span></span>
+                  <span class="bar-num">529 MB/s</span>
+                </dd>
+              </div>
+              <div class="bar-row">
+                <dt>ActiveMQ 5.18.7 <small>(1,080 MB)</small></dt>
+                <dd>
+                  <span class="bar-track"><span class="bar-fill w-76"></span></span>
+                  <span class="bar-num">404 MB/s</span>
+                </dd>
+              </div>
+              <div class="bar-row fail">
+                <dt>ActiveMQ 6.3.2 <small>(4 GB heap)</small></dt>
+                <dd>
+                  <span class="bar-track"><span class="bar-fill w-15"></span></span>
+                  <span class="bar-num">OOM<sup>1</sup></span>
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+
+        <!-- Summary table -->
+        <div class="table-wrap" role="region" aria-label="Benchmark summary table" tabindex="0">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Workload</th>
+                <th scope="col" class="highlight-col">ActiveMQRust</th>
+                <th scope="col">ActiveMQ 5.18.7</th>
+                <th scope="col">ActiveMQ 6.3.2</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Start-up (process start &rarr; port open)</th>
+                <td class="highlight-col"><strong>57–72 ms</strong></td>
+                <td>1.8–2.1 s</td>
+                <td>1.8–2.2 s</td>
+              </tr>
+              <tr>
+                <th scope="row">Steady 100 msg/s, 1 KB (24,000 msgs) — RAM</th>
+                <td class="highlight-col"><strong>10.6 MB</strong></td>
+                <td>182 MB</td>
+                <td>193 MB</td>
+              </tr>
+              <tr>
+                <th scope="row">Steady 100 msg/s, 1 KB — CPU / 1,000 msgs</th>
+                <td class="highlight-col"><strong>301 ms</strong></td>
+                <td>561 ms</td>
+                <td>533 ms</td>
+              </tr>
+              <tr>
+                <th scope="row">Full speed, 15 KB, 20 + 20 clients</th>
+                <td class="highlight-col"><strong>1.66M delivered, 390 MB/s</strong></td>
+                <td>Out of memory<sup>1</sup></td>
+                <td>Out of memory<sup>1</sup></td>
+              </tr>
+              <tr>
+                <th scope="row">Full speed, 50 KB, 20 + 20 clients</th>
+                <td class="highlight-col"><strong>529 MB/s, 153 MB RAM</strong></td>
+                <td>404 MB/s, 1,080 MB</td>
+                <td>Out of memory<sup>1</sup></td>
+              </tr>
+              <tr>
+                <th scope="row">Full speed, 300 KB, 20 + 20 clients</th>
+                <td class="highlight-col"><strong>547 MB/s, 202 MB RAM</strong></td>
+                <td>545 MB/s, 1,237 MB</td>
+                <td>544 MB/s, 1,097 MB</td>
+              </tr>
+              <tr>
+                <th scope="row">50 KB client-compressed (<code>useCompression=true</code>)</th>
+                <td class="highlight-col"><strong>1,883 msg/s, 27 MB RAM</strong></td>
+                <td>1,847 msg/s, 394 MB</td>
+                <td>1,840 msg/s, 281 MB</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="footnote">
+          <sup>1</sup> The 4 GB JVM heap filled with queued messages and ActiveMQ closed connections before delivery finished.
+          Even with an <strong>8 GB heap</strong> (<code>-Xmx8g</code>), ActiveMQ still ran out of memory at 15 KB; at 50 KB
+          ActiveMQ 6.3.2 completed at 405 MB/s with a 7.7 GB peak versus ActiveMQRust's 529 MB/s and 225 MB peak.
+          Full methodology and scripts are in
+          <a href="https://github.com/matteobaccan/ActiveMQRust#load-tests" rel="noopener">README.md</a>.
+        </p>
+      </div>
+    </section>
+
+    <!-- Architecture Diagram -->
+    <section id="how-it-works" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker">Architecture</p>
+          <h2>No disk in the message path</h2>
+          <p class="section-lead">
+            There is no journal, no database and no fsync. Messages live strictly in RAM from the moment
+            a producer sends them until a consumer acknowledges them or their TTL expires.
+          </p>
+        </div>
+
+        <figure class="arch-figure">
+          <svg viewBox="0 0 960 280" width="960" height="280" role="img" aria-labelledby="arch-title arch-desc">
+            <title id="arch-title">ActiveMQRust architecture diagram</title>
+            <desc id="arch-desc">Java producers connect over OpenWire TCP 61616 or TLS 61617 into ActiveMQRust's in-memory FIFO queues, topics, selectors and bounded memory engine, delivering messages to Java consumers while exposing a zero-JS HTTP admin console and JSON API on port 8161.</desc>
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0 1 L10 5 L0 9 z" class="svg-arrow"/>
+              </marker>
+            </defs>
+
+            <!-- Producers box -->
+            <rect x="16" y="42" width="196" height="126" rx="12" class="svg-box"/>
+            <text x="114" y="76" text-anchor="middle" class="svg-label">JAVA PRODUCERS</text>
+            <text x="114" y="106" text-anchor="middle" class="svg-title">activemq-client</text>
+            <text x="114" y="128" text-anchor="middle" class="svg-sub">5.18.x &middot; 5.19.x &middot; 6.x</text>
+            <text x="114" y="150" text-anchor="middle" class="svg-mono">tcp:// &middot; ssl://</text>
+
+            <!-- Arrow in -->
+            <line x1="212" y1="105" x2="294" y2="105" class="svg-line" marker-end="url(#arrow)"/>
+            <text x="253" y="92" text-anchor="middle" class="svg-mono-sm">OpenWire</text>
+            <text x="253" y="124" text-anchor="middle" class="svg-sub-sm">:61616 / :61617</text>
+
+            <!-- Broker box -->
+            <rect x="302" y="20" width="356" height="170" rx="14" class="svg-broker"/>
+            <text x="480" y="50" text-anchor="middle" class="svg-broker-title">ActiveMQRust (mqrust.exe)</text>
+            <text x="480" y="71" text-anchor="middle" class="svg-sub">Single native process &middot; mimalloc &middot; Tokio async I/O</text>
+
+            <rect x="322" y="88" width="150" height="40" rx="8" class="svg-pill"/>
+            <text x="397" y="113" text-anchor="middle" class="svg-pill-text">FIFO Queues &amp; DLQ</text>
+
+            <rect x="488" y="88" width="150" height="40" rx="8" class="svg-pill"/>
+            <text x="563" y="113" text-anchor="middle" class="svg-pill-text">SQL-92 Selectors</text>
+
+            <rect x="322" y="138" width="150" height="40" rx="8" class="svg-pill"/>
+            <text x="397" y="163" text-anchor="middle" class="svg-pill-text">Topics &amp; Temp Queues</text>
+
+            <rect x="488" y="138" width="150" height="40" rx="8" class="svg-pill"/>
+            <text x="563" y="163" text-anchor="middle" class="svg-pill-text">TTL &amp; Memory Guard</text>
+
+            <!-- Arrow out -->
+            <line x1="658" y1="105" x2="740" y2="105" class="svg-line" marker-end="url(#arrow)"/>
+            <text x="699" y="92" text-anchor="middle" class="svg-mono-sm">FIFO Push</text>
+            <text x="699" y="124" text-anchor="middle" class="svg-sub-sm">Prefetch &amp; Ack</text>
+
+            <!-- Consumers box -->
+            <rect x="748" y="42" width="196" height="126" rx="12" class="svg-box"/>
+            <text x="846" y="76" text-anchor="middle" class="svg-label">JAVA CONSUMERS</text>
+            <text x="846" y="106" text-anchor="middle" class="svg-title">JMS / OpenWire</text>
+            <text x="846" y="128" text-anchor="middle" class="svg-sub">Selectors &middot; Browsers</text>
+            <text x="846" y="150" text-anchor="middle" class="svg-mono">failover:(...)</text>
+
+            <!-- Admin console connection -->
+            <line x1="480" y1="190" x2="480" y2="220" class="svg-line-muted" marker-end="url(#arrow)"/>
+            <rect x="292" y="224" width="376" height="44" rx="10" class="svg-box"/>
+            <text x="480" y="251" text-anchor="middle" class="svg-sub">
+              <tspan class="svg-accent-text">Zero-JS Admin Console &amp; JSON API</tspan> &middot; http://127.0.0.1:8161
+            </text>
+          </svg>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker">Capabilities</p>
+          <h2>Built for real ActiveMQ workloads</h2>
+          <p class="section-lead">
+            Every capability is specified in <a href="https://github.com/matteobaccan/ActiveMQRust/tree/main/openspec/specs" rel="noopener">OpenSpec</a>
+            and verified against both Rust integration suites and the real Apache ActiveMQ Java drivers.
+          </p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature-card">
+            <h3>OpenWire Drop-In</h3>
+            <p>
+              Speaks OpenWire v9–12, transparently recognized by ActiveMQ Java drivers 5.18.x, 5.19.x and 6.x.
+              Auto-created queues, strict FIFO delivery (including redeliveries), local transactions,
+              temporary queues, non-durable topics, QueueBrowser and ActiveMQ-identical Message IDs.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <h3>JMS SQL-92 Selectors</h3>
+            <p>
+              Full selector support including <code>JMSCorrelationID IN (...)</code>, <code>LIKE</code>,
+              <code>BETWEEN</code>, arithmetic and null semantics — validated against <strong>568 selector parity cases</strong>
+              compared directly to ActiveMQ's own selector engine.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <h3>TLS 1.2 / 1.3 &amp; mTLS</h3>
+            <p>
+              Enable <code>[tls]</code> to serve <code>ssl://host:61617</code> alongside or instead of plain TCP.
+              Supports PKCS#12 keystores and PEM files, rustls safe cipher suites, optional or required client
+              certificates, and startup certificate verification via <code>check-config</code>.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <h3>Bounded In-Memory Engine</h3>
+            <p>
+              <code>broker.max_memory_mb</code> caps stored message memory (defaulting to half of physical RAM,
+              between 256 MB and 2048 MB). Past the limit, sync sends receive <code>ResourceAllocationException</code>
+              while consumers continue draining the backlog.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <h3>Compression &amp; TTL Expiry</h3>
+            <p>
+              Client-compressed messages (<code>useCompression=true</code>) pass through untouched with zero recompression.
+              Optional broker compression (<code>compress_threshold_kb</code>) saves RAM for large payloads.
+              Expired messages are purged cleanly from memory without ever hitting a DLQ.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <h3>Zero-JS Web Admin Console</h3>
+            <p>
+              Built-in console at <code>:8161</code> with session login, sortable tables, server-side queue filters,
+              1-hour inline SVG memory charts, instant CSS-only XML pretty-printer, light/dark system themes,
+              connection termination, IP/CIDR bans and a full JSON API.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <h3>Windows Service &amp; Daily Logs</h3>
+            <p>
+              Single static <code>mqrust.exe</code> with no Visual C++, .NET or JVM required. Installs itself as
+              a Windows Service (<code>mqrust.exe service install</code>), rotates logs at local midnight,
+              compresses archives to <code>.log.gz</code> in the background and prunes by retention age.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <h3>Fuzzed &amp; Verified in CI</h3>
+            <p>
+              369 Rust unit and integration tests plus Java acceptance, integration, TLS, compression and console
+              suites on both ActiveMQ 5.19 and 6.3 drivers. Frame decoding, properties and selectors are fuzzed
+              with <code>cargo-fuzz</code> and guarded against deep nesting attacks.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Start -->
+    <section id="quick-start" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker">Get running in 60 seconds</p>
+          <h2>Quick Start</h2>
+          <p class="section-lead">
+            Download the archive for your platform, run the guided CLI commands, and point your Java clients
+            at port <code>61616</code>. Passwords are stored exclusively as Argon2id hashes.
+          </p>
+        </div>
+
+        <!-- Pure CSS tabbed switcher (zero JS, matching the admin console's segmented switch) -->
+        <div class="tabs">
+          <input type="radio" name="os-tab" id="tab-win" checked>
+          <label for="tab-win">Windows x86_64</label>
+
+          <input type="radio" name="os-tab" id="tab-mac">
+          <label for="tab-mac">macOS ARM64</label>
+
+          <input type="radio" name="os-tab" id="tab-cfg">
+          <label for="tab-cfg">mqrust.toml</label>
+
+          <input type="radio" name="os-tab" id="tab-svc">
+          <label for="tab-svc">Windows Service</label>
+
+          <div class="tab-panel panel-win">
+            <pre><code><span class="c-com"># 1. Download activemq-rust-windows-x86_64-&lt;version&gt;.zip from GitHub Releases and unzip</span>
+
+<span class="c-com"># 2. Create a commented mqrust.toml and configure users (passwords hidden, stored as Argon2id)</span>
+mqrust.exe init-config
+mqrust.exe set-admin
+mqrust.exe user add app1
+mqrust.exe user remove admin
+
+<span class="c-com"># 3. Validate configuration and launch the broker</span>
+mqrust.exe check-config
+mqrust.exe</code></pre>
+            <p class="panel-note">
+              No configuration file? Running <code>mqrust.exe</code> directly still starts on
+              <code>0.0.0.0:61616</code> and <code>http://127.0.0.1:8161</code> with default
+              <code>admin</code> / <code>admin</code> credentials (change them before exposing on a network).
+            </p>
+          </div>
+
+          <div class="tab-panel panel-mac">
+            <pre><code><span class="c-com"># 1. Unpack the Apple Silicon release archive</span>
+tar -xzf activemq-rust-macos-arm64-&lt;version&gt;.tar.gz
+
+<span class="c-com"># 2. Remove quarantine flag once (unsigned build)</span>
+xattr -d com.apple.quarantine mqrust
+
+<span class="c-com"># 3. Configure and start in the foreground (Ctrl+C stops cleanly)</span>
+./mqrust init-config
+./mqrust set-admin
+./mqrust user add app1
+./mqrust</code></pre>
+            <p class="panel-note">
+              Every CLI command matches Windows. In the admin console on macOS, <em>Working Set</em> reports
+              resident memory and <em>Private Bytes</em> reports the physical footprint.
+            </p>
+          </div>
+
+          <div class="tab-panel panel-cfg">
+            <pre><code><span class="c-kw">[broker]</span>
+bind = <span class="c-str">"0.0.0.0"</span>
+port = 61616
+<span class="c-com"># max_memory_mb = 2048   # default: half of physical RAM (256..2048 MB)</span>
+
+<span class="c-kw">[admin]</span>
+bind = <span class="c-str">"127.0.0.1"</span>
+port = 8161
+username = <span class="c-str">"ops"</span>
+password_hash = <span class="c-str">"$argon2id$..."</span>   <span class="c-com"># written by: mqrust.exe set-admin</span>
+
+<span class="c-kw">[[users]]</span>
+username = <span class="c-str">"app1"</span>
+password_hash = <span class="c-str">"$argon2id$..."</span>   <span class="c-com"># written by: mqrust.exe user add app1</span></code></pre>
+            <p class="panel-note">
+              See the full documented template in
+              <a href="https://github.com/matteobaccan/ActiveMQRust/blob/main/mqrust.example.toml" rel="noopener">mqrust.example.toml</a>.
+              Setup commands edit the TOML in place atomically, keeping all comments and key order.
+            </p>
+          </div>
+
+          <div class="tab-panel panel-svc">
+            <pre><code><span class="c-com"># Run from an Administrator prompt</span>
+mqrust.exe service install --config C:\mqrust\mqrust.toml
+mqrust.exe service start
+mqrust.exe service status
+
+<span class="c-com"># Stop and remove when needed</span>
+mqrust.exe service stop
+mqrust.exe service uninstall</code></pre>
+            <p class="panel-note">
+              As a Windows Service, logs go exclusively to <code>logs\mqrust.log</code> with automatic midnight
+              rotation and background gzip compression.
+            </p>
+          </div>
+        </div>
+
+        <div class="download-strip">
+          <div>
+            <h3>Ready to try it?</h3>
+            <p>Pre-built release archives include the binary, <code>LICENSE</code>, <code>README.md</code>, and <code>mqrust.example.toml</code>.</p>
+          </div>
+          <div class="download-buttons">
+            <a class="btn btn-primary" href="https://github.com/matteobaccan/ActiveMQRust/releases/latest" rel="noopener">Download Release Archives</a>
+            <a class="btn btn-secondary" href="https://github.com/matteobaccan/ActiveMQRust/blob/main/CHANGELOG.md" rel="noopener">View Changelog</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Admin Console & JSON API -->
+    <section id="admin-console" class="section">
+      <div class="container split-grid">
+        <div>
+          <p class="section-kicker">Operations &amp; Observability</p>
+          <h2>A zero-JavaScript admin console and JSON API</h2>
+          <p class="section-lead">
+            The embedded console at <code>http://127.0.0.1:8161</code> ships with a strict
+            Content-Security-Policy (no <code>script-src</code>, no inline styles, no external fonts or CDNs)
+            and adapts automatically to your system light or dark theme.
+          </p>
+          <ul class="check-list">
+            <li><strong>1-hour memory charts</strong> rendered server-side as inline SVG (message memory min/max band, limit line, Working Set &amp; Private Bytes).</li>
+            <li><strong>Server-side sorting &amp; filtering</strong> on queues, topics, connections, consumers, producers and message properties — preserved across <code>?refresh=5</code>.</li>
+            <li><strong>Instant XML formatter</strong> with CSS-only Raw/Formatted switching, syntax highlighting and zero entity/DTD expansion.</li>
+            <li><strong>Active mitigation</strong>: close live connections with a client reason, ban IPs or CIDR ranges (<code>bans.toml</code>), or lock down with <code>admin.read_only = true</code>.</li>
+          </ul>
+        </div>
+
+        <div class="api-card">
+          <div class="api-head">
+            <h3>JSON API Endpoints</h3>
+            <span class="badge">HTTP Basic / Session</span>
+          </div>
+          <dl class="api-list">
+            <div>
+              <dt><code>GET /api/overview</code></dt>
+              <dd>Broker version, uptime, counts, message &amp; process memory</dd>
+            </div>
+            <div>
+              <dt><code>GET /api/memory/history</code></dt>
+              <dd>Last hour of 10-second memory buckets for monitoring</dd>
+            </div>
+            <div>
+              <dt><code>GET /api/queues?q=&amp;pending=&amp;sort=</code></dt>
+              <dd>Filtered, sorted queue stats, depths and memory</dd>
+            </div>
+            <div>
+              <dt><code>GET /api/queues/{name}/messages</code></dt>
+              <dd>Paginated FIFO inspection and XML formatting</dd>
+            </div>
+            <div>
+              <dt><code>POST /api/connections/{id}/close</code></dt>
+              <dd>Administratively close an active client connection</dd>
+            </div>
+            <div>
+              <dt><code>GET | POST | DELETE /api/bans</code></dt>
+              <dd>Inspect or manage IP and CIDR bans (405 in read-only mode)</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- TLS & Security -->
+    <section id="security" class="section section-alt">
+      <div class="container split-grid">
+        <div>
+          <p class="section-kicker">Transport &amp; Access Control</p>
+          <h2>Hardened defaults out of the box</h2>
+          <p class="section-lead">
+            ActiveMQRust separates console administration from messaging credentials, protects
+            against brute-force logins automatically, and runs modern TLS without OpenSSL.
+          </p>
+          <ul class="check-list">
+            <li><strong>TLS 1.2 &amp; 1.3 via rustls</strong>: safe cipher suites only, PKCS#12 or PEM certificates, optional/required mTLS client authentication, 10 s handshake timeout.</li>
+            <li><strong>Automatic OpenWire bans</strong>: 3 failed logins from one address within 15 minutes trigger exponential backoff bans (1 min up to 24 h).</li>
+            <li><strong>Argon2id credentials</strong>: hidden interactive prompts, weak-password warnings, and <code>--password-stdin</code> for unattended automation.</li>
+            <li><strong>Parser hardening</strong>: OpenWire nesting capped at 32 levels and selector recursion at 64 levels, backed by continuous fuzz seeds in CI.</li>
+          </ul>
+        </div>
+
+        <div class="terminal">
+          <div class="terminal-bar">
+            <span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="term-title">TLS Listener Configuration</span>
+            <span class="term-tag">ssl://:61617</span>
+          </div>
+          <pre><code><span class="c-kw">[broker]</span>
+plain = true                  <span class="c-com"># set false for TLS-only mode</span>
+
+<span class="c-kw">[tls]</span>
+enabled = true
+port = 61617
+keystore = <span class="c-str">"broker.p12"</span>       <span class="c-com"># PKCS#12, or PEM cert + key</span>
+keystore_password = <span class="c-str">"..."</span>
+min_version = <span class="c-str">"1.2"</span>           <span class="c-com"># 1.2 or 1.3</span>
+client_auth = <span class="c-str">"none"</span>          <span class="c-com"># none, optional or required</span>
+<span class="c-com"># client_ca = "clients-ca.crt"</span></code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- When to use / When not to use -->
+    <section id="when-to-use" class="section">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker">Right tool for the job</p>
+          <h2>When ActiveMQRust fits — and when it does not</h2>
+          <p class="section-lead">
+            ActiveMQRust trades durability for speed, simplicity and a tiny memory footprint.
+            After a restart, the broker starts empty and <code>failover:</code> clients reconnect automatically.
+          </p>
+        </div>
+
+        <div class="fit-grid">
+          <article class="fit-card fit-yes">
+            <h3>Great fit</h3>
+            <ul>
+              <li><strong>Work queues</strong> where producers can resend or tasks can be regenerated.</li>
+              <li><strong>Request / reply</strong> microservices communicating over temporary queues.</li>
+              <li><strong>Event &amp; notification fan-out</strong> across non-durable topics.</li>
+              <li><strong>Cache invalidation, telemetry &amp; status streams</strong> where only fresh data matters.</li>
+              <li><strong>High-rate in-RAM buffers</strong> decoupling Java services on the same network.</li>
+            </ul>
+          </article>
+
+          <article class="fit-card fit-no">
+            <h3>Use a persistent broker instead</h3>
+            <ul>
+              <li>Messages that <strong>must survive</strong> a broker restart or host crash (e.g. payments, orders).</li>
+              <li><strong>Durable topic subscriptions</strong> or distributed <strong>XA transactions</strong>.</li>
+              <li>Backlogs <strong>larger than available RAM</strong> (messages are never paged to disk).</li>
+              <li>Wildcard destinations, networks of brokers, or protocols other than OpenWire (AMQP, STOMP, MQTT).</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Spec-driven & Contributing -->
+    <section id="contributing" class="section section-alt">
+      <div class="container contrib-box">
+        <div>
+          <p class="section-kicker">Specification-driven development</p>
+          <h2>Contribute requests, not code</h2>
+          <p>
+            ActiveMQRust is built from <a href="https://github.com/matteobaccan/ActiveMQRust/tree/main/openspec/specs" rel="noopener">OpenSpec specifications</a>
+            by a coding agent. Pull requests with code are not merged — instead, open an issue describing
+            your ActiveMQ use case, missing feature or bug reproduction so it becomes a specification and test suite.
+          </p>
+        </div>
+        <div class="contrib-actions">
+          <a class="btn btn-primary" href="https://github.com/matteobaccan/ActiveMQRust/issues/new/choose" rel="noopener">Open an Issue</a>
+          <a class="btn btn-secondary" href="https://github.com/matteobaccan/ActiveMQRust/tree/main/openspec/specs" rel="noopener">Browse Specifications</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/logo.svg" alt="" width="24" height="24">
+        <span><strong>ActiveMQRust</strong> by Matteo Baccan &middot; Released under the <a href="https://github.com/matteobaccan/ActiveMQRust/blob/main/LICENSE" rel="noopener">MIT License</a></span>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="https://github.com/matteobaccan/ActiveMQRust" rel="noopener">GitHub</a>
+        <a href="https://github.com/matteobaccan/ActiveMQRust/releases" rel="noopener">Releases</a>
+        <a href="https://github.com/matteobaccan/ActiveMQRust/blob/main/README.md" rel="noopener">Documentation</a>
+        <a href="https://github.com/matteobaccan/ActiveMQRust/blob/main/CHANGELOG.md" rel="noopener">Changelog</a>
+        <a href="https://github.com/matteobaccan/ActiveMQRust/issues" rel="noopener">Issues</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

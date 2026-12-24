@@ -189,3 +189,4 @@ of those files today, not into a reply.
 | `src/bans.rs`, `src/tls.rs`, `src/logging.rs` | bans and `bans.toml`, TLS material, daily log files |
 | `src/service.rs` | the Windows service (`#[cfg(windows)]`) |
 | `scripts/`, `tests/java-it/` | ActiveMQ comparison scripts, Java acceptance and integration |
+| `docs/` | static GitHub Pages website (`index.html`, `style.css`), logos and social preview (`docs/assets/social-preview.png`) |

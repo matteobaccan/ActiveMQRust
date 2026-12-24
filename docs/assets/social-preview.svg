@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-labelledby="title desc">
+  <!-- ActiveMQRust by Matteo Baccan - SPDX-License-Identifier: MIT -->
+  <title id="title">ActiveMQRust — In-memory OpenWire message broker in Rust</title>
+  <desc id="desc">GitHub social preview card for ActiveMQRust: 57 ms start-up, 10.6 MB steady RAM, 547 MB/s peak throughput, single zero-dependency executable compatible with Apache ActiveMQ Java clients.</desc>
+  <defs>
+    <!-- Background canvas gradient -->
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#111318"/>
+      <stop offset="55%" stop-color="#151820"/>
+      <stop offset="100%" stop-color="#1A1E27"/>
+    </linearGradient>
+
+    <!-- Subtle warm rust ambient glow behind logo -->
+    <radialGradient id="glow-rust" cx="18%" cy="28%" r="42%">
+      <stop offset="0%" stop-color="#E8703A" stop-opacity="0.24"/>
+      <stop offset="55%" stop-color="#A3361A" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#111318" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Subtle steel ambient glow on lower right -->
+    <radialGradient id="glow-steel" cx="88%" cy="84%" r="40%">
+      <stop offset="0%" stop-color="#5B8DEF" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#111318" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Top accent bar -->
+    <linearGradient id="accent-bar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#F4A261"/>
+      <stop offset="45%" stop-color="#E8703A"/>
+      <stop offset="100%" stop-color="#A3361A"/>
+    </linearGradient>
+
+    <!-- Hexagon brand gradient (matches docs/assets/logo.svg) -->
+    <linearGradient id="hex" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E8703A"/>
+      <stop offset="100%" stop-color="#A3361A"/>
+    </linearGradient>
+
+    <!-- Oxidised rust metallic gradient for the "Rust" wordmark -->
+    <linearGradient id="rust-text" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F7B277"/>
+      <stop offset="40%" stop-color="#EA7940"/>
+      <stop offset="75%" stop-color="#C94F1D"/>
+      <stop offset="100%" stop-color="#9A3412"/>
+    </linearGradient>
+
+    <!-- Card background -->
+    <linearGradient id="card-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E222B"/>
+      <stop offset="100%" stop-color="#181C24"/>
+    </linearGradient>
+
+    <!-- Subtle blueprint dot grid -->
+    <pattern id="dots" width="32" height="32" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.15" fill="#9AA4B8" opacity="0.16"/>
+    </pattern>
+
+    <!-- Soft drop shadow for the brand hexagon -->
+    <filter id="hex-shadow" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <!-- Canvas background -->
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <rect width="1280" height="640" fill="url(#dots)"/>
+  <rect width="1280" height="640" fill="url(#glow-rust)"/>
+  <rect width="1280" height="640" fill="url(#glow-steel)"/>
+
+  <!-- Decorative OpenWire queue stream accents on upper right -->
+  <g opacity="0.22" stroke="#E8703A" stroke-width="1.5" fill="none">
+    <line x1="940" y1="112" x2="1208" y2="112" stroke-dasharray="6 6"/>
+    <line x1="980" y1="140" x2="1208" y2="140" stroke-dasharray="4 8"/>
+    <rect x="1032" y="102" width="18" height="20" rx="3" fill="#E8703A" fill-opacity="0.25"/>
+    <rect x="1058" y="102" width="18" height="20" rx="3" fill="#E8703A" fill-opacity="0.45"/>
+    <rect x="1084" y="102" width="18" height="20" rx="3" fill="#E8703A" fill-opacity="0.75"/>
+    <path d="M1112 112 L1132 112 M1126 106 L1132 112 L1126 118" stroke="#FF9466" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Top accent bar -->
+  <rect x="0" y="0" width="1280" height="6" fill="url(#accent-bar)"/>
+
+  <!-- Brand hexagon emblem (exact geometry from docs/assets/logo.svg, scaled 1.45x) -->
+  <g transform="translate(72, 74) scale(1.45)" filter="url(#hex-shadow)">
+    <path d="M64 6 L114 35 L114 93 L64 122 L14 93 L14 35 Z" fill="url(#hex)" stroke="#7A2812" stroke-width="4" stroke-linejoin="round"/>
+    <rect x="24" y="61" width="80" height="6" rx="3" fill="#7A2812" opacity="0.45"/>
+    <g stroke="#7A2812" stroke-width="3" stroke-linejoin="round">
+      <rect x="22" y="48" width="22" height="32" rx="4" fill="#FFFFFF" opacity="0.55"/>
+      <rect x="47" y="48" width="22" height="32" rx="4" fill="#FFFFFF" opacity="0.8"/>
+      <rect x="72" y="48" width="22" height="32" rx="4" fill="#FFFFFF"/>
+    </g>
+    <path d="M72 52 L83 62 L94 52" fill="none" stroke="#7A2812" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M98 64 L108 64 M103 58 L109 64 L103 70" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Brand wordmark & tagline -->
+  <g font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif">
+    <!-- Top eyebrow badge -->
+    <rect x="292" y="66" width="244" height="30" rx="15" fill="#2A1D18" stroke="#8C3B1E" stroke-width="1.2"/>
+    <circle cx="310" cy="81" r="4.5" fill="#FF8F62"/>
+    <text x="324" y="86" font-size="13.5" font-weight="700" letter-spacing="1.1" fill="#FFB08A">OPENWIRE v9–12 BROKER</text>
+
+    <!-- Main title -->
+    <text x="290" y="172" font-size="78" font-weight="700" letter-spacing="-1.5">
+      <tspan fill="#F2F4F8">ActiveMQ</tspan><tspan fill="url(#rust-text)" font-weight="900">Rust</tspan>
+    </text>
+
+    <!-- Tagline -->
+    <text x="294" y="218" font-size="27" font-weight="500" fill="#D5DAE3">In-memory message broker written in Rust.</text>
+    <text x="294" y="254" font-size="24" font-weight="400" fill="#98A2B3">Drop-in compatible with Apache ActiveMQ Java clients — no code changes.</text>
+  </g>
+
+  <!-- Four metric cards -->
+  <g font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif">
+    <!-- Card 1: Start-up -->
+    <rect x="72" y="314" width="266" height="186" rx="14" fill="url(#card-bg)" stroke="#2E3543" stroke-width="1.5"/>
+    <rect x="96" y="334" width="38" height="4" rx="2" fill="#E8703A"/>
+    <text x="96" y="362" font-size="13.5" font-weight="700" letter-spacing="1.4" fill="#949EAE">START-UP TIME</text>
+    <text x="96" y="422" font-size="44" font-weight="800" fill="#FF9668">57 ms</text>
+    <text x="96" y="458" font-size="17" font-weight="500" fill="#D5DAE3">vs ~2.0 s on ActiveMQ</text>
+    <text x="96" y="482" font-size="13.5" fill="#8892A3">Process start to port 61616 open</text>
+
+    <!-- Card 2: Memory -->
+    <rect x="362" y="314" width="266" height="186" rx="14" fill="url(#card-bg)" stroke="#2E3543" stroke-width="1.5"/>
+    <rect x="386" y="334" width="38" height="4" rx="2" fill="#E8703A"/>
+    <text x="386" y="362" font-size="13.5" font-weight="700" letter-spacing="1.4" fill="#949EAE">STEADY MEMORY</text>
+    <text x="386" y="422" font-size="44" font-weight="800" fill="#FF9668">10.6 MB</text>
+    <text x="386" y="458" font-size="17" font-weight="500" fill="#D5DAE3">17× less RAM at 100 msg/s</text>
+    <text x="386" y="482" font-size="13.5" fill="#8892A3">vs 182–193 MB on ActiveMQ</text>
+
+    <!-- Card 3: Throughput -->
+    <rect x="652" y="314" width="266" height="186" rx="14" fill="url(#card-bg)" stroke="#2E3543" stroke-width="1.5"/>
+    <rect x="676" y="334" width="38" height="4" rx="2" fill="#E8703A"/>
+    <text x="676" y="362" font-size="13.5" font-weight="700" letter-spacing="1.4" fill="#949EAE">PEAK THROUGHPUT</text>
+    <text x="676" y="422" font-size="44" font-weight="800" fill="#FF9668">547 MB/s</text>
+    <text x="676" y="458" font-size="17" font-weight="500" fill="#D5DAE3">Strict FIFO · zero loss</text>
+    <text x="676" y="482" font-size="13.5" fill="#8892A3">1.66M msgs delivered at full speed</text>
+
+    <!-- Card 4: Single Binary -->
+    <rect x="942" y="314" width="266" height="186" rx="14" fill="url(#card-bg)" stroke="#2E3543" stroke-width="1.5"/>
+    <rect x="966" y="334" width="38" height="4" rx="2" fill="#E8703A"/>
+    <text x="966" y="362" font-size="13.5" font-weight="700" letter-spacing="1.4" fill="#949EAE">SINGLE EXECUTABLE</text>
+    <text x="966" y="422" font-size="44" font-weight="800" fill="#FF9668">1 Binary</text>
+    <text x="966" y="458" font-size="17" font-weight="500" fill="#D5DAE3">Static mqrust.exe · 0 deps</text>
+    <text x="966" y="482" font-size="13.5" fill="#8892A3">No JVM · Windows &amp; macOS</text>
+  </g>
+
+  <!-- Bottom divider -->
+  <line x1="72" y1="536" x2="1208" y2="536" stroke="#282E3A" stroke-width="1.5"/>
+
+  <!-- Bottom footer strip -->
+  <g font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif">
+    <!-- Connection URI pill -->
+    <rect x="72" y="556" width="194" height="38" rx="8" fill="#1C212B" stroke="#364054" stroke-width="1.2"/>
+    <text x="169" y="581" text-anchor="middle" font-family="'Cascadia Code', Consolas, 'Liberation Mono', monospace" font-size="16.5" font-weight="600" fill="#FF9668">tcp://host:61616</text>
+
+    <!-- Capability tags -->
+    <text x="292" y="581" font-size="17" font-weight="500" fill="#A9B2C2">TLS 1.2 / 1.3   ·   JMS Selectors   ·   Zero-JS Admin Console</text>
+
+    <!-- Repository & License -->
+    <text x="1208" y="581" text-anchor="end" font-size="17.5" font-weight="600" fill="#E7E9EC">matteobaccan/ActiveMQRust  <tspan fill="#7C8698" font-weight="400">·  MIT</tspan></text>
+  </g>
+</svg>

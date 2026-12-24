@@ -1,6 +1,11 @@
 <p align="center"><img src="docs/assets/logo-wordmark.svg" alt="ActiveMQRust" width="420"></p>
 
-<p align="center"><a href="https://github.com/matteobaccan/ActiveMQRust/actions/workflows/build.yml"><img src="https://github.com/matteobaccan/ActiveMQRust/actions/workflows/build.yml/badge.svg" alt="Build and Test ActiveMQRust"></a></p>
+<p align="center">
+  <a href="https://github.com/matteobaccan/ActiveMQRust/actions/workflows/build.yml"><img src="https://github.com/matteobaccan/ActiveMQRust/actions/workflows/build.yml/badge.svg" alt="Build and Test ActiveMQRust"></a>
+  <a href="https://github.com/matteobaccan/ActiveMQRust/actions/workflows/pages.yml"><img src="https://github.com/matteobaccan/ActiveMQRust/actions/workflows/pages.yml/badge.svg" alt="Deploy Website"></a>
+</p>
+
+<p align="center"><a href="https://matteobaccan.github.io/ActiveMQRust/">Project Website</a> &middot; <a href="https://github.com/matteobaccan/ActiveMQRust/releases/latest">Latest Release</a> &middot; <a href="openspec/specs/">Specifications</a></p>
 
 # ActiveMQRust
 
@@ -560,6 +565,12 @@ pwsh scripts\soak-compare.ps1 -ActiveMQ5 ... -ActiveMQ6 ... -Duration 60 -Produc
 ```
 
 Defaults: 10 producers at 10 messages per second each, 10 consumers on one shared queue (`-Queues` for more), 1 KB messages, 300 s, results in `docs\benchmarks\soak-results.csv`. Other options: `-Rate 0` (producers send as fast as they can for the duration; the result adds throughput), `-ClientCompression` (`useCompression=true` in the client), `-MqrustConfig <file>` (configuration for ActiveMQRust, e.g. with `compress_threshold_kb`), `-AmqHeap 8g` and `-AmqMemoryLimitGB 7` (ActiveMQ heap and memory limit; defaults 4g and 3), `-ClientProfile amq5|amq6` (the client build used for every broker; default `amq5`) and `-Only <name>` (run one broker). After each ActiveMQ run the script checks its log for memory-limit, flow-control or spooling lines, which would mean it did not keep everything in RAM. The same scenario can be run directly: `java -jar tests\java-it\target\amq5\mqrust-acceptance.jar bench --scenario soak --producers 10 --consumers 10 --rate 10 --duration-seconds 300`.
+
+## Website and social preview
+
+The static project website lives in [`docs/`](docs/) (HTML + CSS, zero JavaScript, automatic light/dark theme) and is deployed to GitHub Pages by [`.github/workflows/pages.yml`](.github/workflows/pages.yml). The repository social preview image is [`docs/assets/social-preview.png`](docs/assets/social-preview.png) (`1280x640`, < 1 MB), rendered from [`docs/assets/social-preview.svg`](docs/assets/social-preview.svg).
+
+See [`docs/README.md`](docs/README.md) for instructions on activating GitHub Pages via Actions, uploading the social preview in repository settings, and regenerating the image.
 
 ## Contributing
 
