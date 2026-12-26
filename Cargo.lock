@@ -1208,9 +1208,9 @@ checksum = "d6790f58c7ff633d8771f42965289203411a5e5c68388703c06e14f24770b41e"
 
 [[package]]
 name = "p12-keystore"
-version = "0.4.3"
+version = "0.4.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3e3deca284d37ac9cda576fccec53919f8d7932c58af3f81ae4632e922c9bff7"
+checksum = "4c91f1fa51e9cd40afad7ff85909d028f6b34a50549404a7ece1acb692087a42"
 dependencies = [
  "cbc",
  "cms",
