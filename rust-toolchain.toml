@@ -6,6 +6,6 @@
 # rust-toolchain manager proposes each new stable as a pull request, so a new clippy lint
 # reaches main through CI instead of breaking it the day the release ships.
 [toolchain]
-channel = "1.100.1"
+channel = "1.101.0"
 components = ["rustfmt", "clippy"]
 profile = "minimal"
